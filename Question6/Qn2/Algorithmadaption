@@ -1,0 +1,59 @@
+Question 6 – Question 2: Algorithm Adaptation for the Safest Path
+
+(a) Transformation Logic
+To use Dijkstra's algorithm, we must convert the product of probabilities
+into a sum of weights. We use the logarithm property:
+
+    log(a x b) = log(a) + log(b)
+
+Since probabilities p(e) are <= 1, their log values are <= 0 (negative).
+Dijkstra's requires non-negative weights. Therefore, we define the new weight w(e) as:
+
+    w(e) = -log(p(e))
+
+By taking the negative log, a high probability (e.g., 0.99) results in a small
+weight (~0.01), and a low probability (e.g., 0.1) results in a large weight (~2.3).
+Minimizing the sum of these negative logs is mathematically identical to maximizing
+the product of the original probabilities.
+
+Example edge weight transformations:
+  KTM -> JA : p = 0.90  =>  w'(e) = -log(0.90) = 0.1054
+  JA  -> PH : p = 0.95  =>  w'(e) = -log(0.95) = 0.0513
+  KTM -> JB : p = 0.80  =>  w'(e) = -log(0.80) = 0.2231
+  JB  -> BS : p = 0.90  =>  w'(e) = -log(0.90) = 0.1054
+
+
+(b) Implementation
+See AlgorithmAdaptation.java
+
+The RELAX operation is modified as:
+  if dist[u] + (-log(p(u,v))) < dist[v]  =>  update dist[v]
+
+After the algorithm completes, the actual safest probability to any node v
+is recovered as:
+  safety = exp(-dist[v])
+
+Sample output:
+  KTM -> JA  : safety = 0.9000  (direct, p = 0.90)
+  KTM -> PH  : safety = 0.8550  (via KTM->JA->PH: 0.90 x 0.95)
+  KTM -> JB  : safety = 0.8000  (direct, p = 0.80)
+  KTM -> BS  : safety = 0.7200  (via KTM->JB->BS: 0.80 x 0.90)
+
+
+(c) Proof of Correctness
+The algorithm is correct because:
+
+1. The function f(x) = -log(x) is a monotonically decreasing function.
+   Thus, maximizing the product P = p1 x p2 x ... x pn is equivalent to
+   minimizing -log(P).
+
+2. The sum of negative logs equals the negative log of the product:
+   sum(-log(pi)) = -log(p1 x p2 x ... x pn)
+   This converts the multiplicative objective into an additive one that
+   Dijkstra's can directly minimize.
+
+3. Since 0 < p(e) <= 1 for all edges, the transformed weights
+   w(e) = -log(p(e)) are always >= 0.
+   This satisfies the non-negative weight requirement for Dijkstra's algorithm,
+   ensuring the monotonicity invariant holds and the algorithm reaches an
+   optimal (correct) solution.

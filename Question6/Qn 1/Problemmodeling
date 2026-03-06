@@ -1,0 +1,24 @@
+Part B – Question 1: Problem Modeling
+
+
+Answer (a): Why Standard Dijkstra's is Not Suitable
+
+Standard Dijkstra's is built around additive edge weights — it finds the path that minimizes a
+cumulative SUM of costs (w1 + w2 + ... + wn). In the emergency supply context, "path safety"
+is not additive; it is multiplicative (p1 × p2 × ... × pn). The algorithm's core RELAX step
+assumes that extending a path via a new edge always increases the total weight, which holds for
+sums of positive numbers. This assumption completely breaks down when dealing with products of
+probabilities, since the mathematical operation and the optimality principle are fundamentally
+different — finding the safest path requires maximizing a product, not minimizing a sum.
+
+Answer (b): Why Directly Maximizing Probabilities Breaks Standard Dijkstra's
+
+Dijkstra's relies on a key monotonicity guarantee: once a node is finalized (dequeued from the
+priority queue), no future path to it can be cheaper. This guarantee holds because adding
+positive weights to a path only ever makes it MORE costly.
+
+With probabilities (values between 0 and 1), the opposite is true: multiplying by any value ≤ 1
+makes the product SMALLER, never larger. If we naively assign probabilities as weights and try
+to run a "maximize product" version, the monotonicity property fails. A longer path (more edges)
+could still be "safer" than a shorter one, meaning the algorithm might finalize a node with a
+sub-optimal probability before exploring the true safest route — producing incorrect results.
